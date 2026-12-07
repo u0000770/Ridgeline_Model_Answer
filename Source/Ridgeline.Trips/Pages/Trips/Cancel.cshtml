@@ -1,0 +1,34 @@
+@page
+@model Ridgeline.Trips.Pages.Trips.CancelModel
+
+@{
+    ViewData["Title"] = "Cancel Trip";
+}
+
+<h1>Cancel Trip</h1>
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<h3>Are you sure you want to cancel this trip?</h3>
+<p>The site permit will be released and all instructors assigned to the trip will be freed.</p>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Trip.Title)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Trip.Title)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Trip.Date)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Trip.Date)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Trip.ActivityTypeId)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Trip.ActivityTypeId)</dd>
+    </dl>
+
+    @* The trip id comes from the URL (asp-route), so the form only needs the button.
+       The tag helper adds an antiforgery token to the form automatically. *@
+    <form method="post" asp-route-id="@Model.Trip.TripId">
+        <input type="submit" value="Cancel Trip" class="btn btn-danger" /> |
+        <a asp-page="./Index">Back to List</a>
+    </form>
+</div>

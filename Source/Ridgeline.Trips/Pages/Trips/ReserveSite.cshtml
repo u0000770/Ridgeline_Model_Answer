@@ -1,0 +1,66 @@
+@page
+@model Ridgeline.Trips.Pages.Trips.ReserveSiteModel
+
+@{
+    ViewData["Title"] = "Reserve Site";
+}
+
+<h1>Reserve a Site</h1>
+<h4>@Model.Trip.Title - @Model.Trip.Date.ToString("dd/MM/yyyy") (@Model.Trip.ActivityTypeId)</h4>
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<p>
+    Current site:
+    <strong>@(Model.CurrentPermit?.Site?.Name ?? "None")</strong>
+    @if (Model.CurrentPermit != null)
+    {
+        <span class="text-muted">(will be released if a new site is reserved)</span>
+    }
+</p>
+
+@if (!Model.AvailableSites.Any())
+{
+    <p>There are no suitable sites free on this date.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Name)</th>
+                <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Description)</th>
+                <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Capacity)</th>
+                <th>@Html.DisplayNameFor(model => model.AvailableSites[0].DailyFee)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var site in Model.AvailableSites)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => site.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => site.Description)</td>
+                    <td>@Html.DisplayFor(modelItem => site.Capacity)</td>
+                    <td>@Html.DisplayFor(modelItem => site.DailyFee)</td>
+                    <td>
+                        @* One small form per row; it posts the trip id and the chosen site code *@
+                        <form method="post">
+                            <input type="hidden" name="id" value="@Model.Trip.TripId" />
+                            <input type="hidden" name="siteCode" value="@site.Code" />
+                            <input type="submit" value="Reserve" class="btn btn-sm btn-success" />
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div>
+    <a asp-page="./Details" asp-route-id="@Model.Trip.TripId">Trip Details</a> |
+    <a asp-page="./Index">Back to List</a>
+</div>

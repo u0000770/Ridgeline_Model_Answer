@@ -1,0 +1,49 @@
+@page
+@model Ridgeline.Trips.Pages.Trips.EditModel
+
+@{
+    ViewData["Title"] = "Edit Trip";
+}
+
+<h1>Edit Trip</h1>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Trip.TripId" />
+
+            @* The date and activity cannot be changed. They are posted back in hidden
+               fields only so that model validation passes ([Required] on ActivityTypeId);
+               the page model ignores them and keeps the stored values. *@
+            <input type="hidden" asp-for="Trip.Date" />
+            <input type="hidden" asp-for="Trip.ActivityTypeId" />
+
+            <div class="form-group mb-2">
+                <label asp-for="Trip.Title" class="control-label"></label>
+                <input asp-for="Trip.Title" class="form-control" />
+                <span asp-validation-for="Trip.Title" class="text-danger"></span>
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Trip.Date)</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(model => model.Trip.Date)</dd>
+                <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Trip.ActivityTypeId)</dt>
+                <dd class="col-sm-8">@Html.DisplayFor(model => model.Trip.ActivityTypeId)</dd>
+            </dl>
+            <p class="text-muted">The date and activity of a trip cannot be changed.</p>
+
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-success" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

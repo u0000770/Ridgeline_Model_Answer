@@ -1,0 +1,44 @@
+@page
+@model Ridgeline.Trips.Pages.Instructors.EditModel
+
+@{
+    ViewData["Title"] = "Edit Instructor";
+}
+
+<h1>Edit Instructor</h1>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @* The id identifies which instructor is being edited *@
+            <input type="hidden" asp-for="Instructor.InstructorId" />
+            <div class="form-group mb-2">
+                <label asp-for="Instructor.FirstName" class="control-label"></label>
+                <input asp-for="Instructor.FirstName" class="form-control" />
+                <span asp-validation-for="Instructor.FirstName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-2">
+                <label asp-for="Instructor.LastName" class="control-label"></label>
+                <input asp-for="Instructor.LastName" class="form-control" />
+                <span asp-validation-for="Instructor.LastName" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check mb-2">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="Instructor.IsLeadInstructor" /> @Html.DisplayNameFor(model => model.Instructor.IsLeadInstructor)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-success" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

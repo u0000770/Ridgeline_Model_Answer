@@ -1,0 +1,45 @@
+@page
+@model Ridgeline.Trips.Pages.Instructors.IndexModel
+
+@{
+    ViewData["Title"] = "Instructors";
+    // Only managers can create or edit instructors
+    var isManager = User.IsInRole(Roles.Manager);
+}
+
+<h1>Instructors</h1>
+
+@if (isManager)
+{
+    <p>
+        <a class="btn btn-success" asp-page="Create">Create New Instructor</a>
+    </p>
+}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Instructors[0].FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.Instructors[0].LastName)</th>
+            <th>@Html.DisplayNameFor(model => model.Instructors[0].IsLeadInstructor)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Instructors)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.FirstName)</td>
+                <td>@Html.DisplayFor(modelItem => item.LastName)</td>
+                <td>@(item.IsLeadInstructor ? "Yes" : "No")</td>
+                <td>
+                    <a asp-page="./Details" asp-route-id="@item.InstructorId">Details</a>
+                    @if (isManager)
+                    {
+                        <span>|</span>
+                        <a asp-page="./Edit" asp-route-id="@item.InstructorId">Edit</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

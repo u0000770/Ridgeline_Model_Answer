@@ -1,0 +1,69 @@
+@page
+@model Ridgeline.Trips.Pages.Participants.DetailsModel
+
+@{
+    ViewData["Title"] = "Participant Details";
+    // The participant's bookings in date order (an empty list if none were loaded)
+    var bookings = (Model.Participant.TripBookings ?? new List<TripBooking>())
+                       .OrderBy(tb => tb.Trip!.Date)
+                       .ToList();
+}
+
+<h1>Participant Details</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Participant.FirstName)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Participant.FirstName)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Participant.LastName)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Participant.LastName)</dd>
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Participant.Email)</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Participant.Email)</dd>
+    </dl>
+</div>
+
+<h4>Trips (@bookings.Count)</h4>
+@if (!bookings.Any())
+{
+    <p>This participant is not booked on any trips.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>Trip</th><th>Date</th><th>Attendance</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in bookings)
+            {
+                // The trip was loaded with ThenInclude, so it is never null here
+                var trip = booking.Trip!;
+                <tr>
+                    <td><a asp-page="/Trips/Details" asp-route-id="@booking.TripId">@trip.Title</a></td>
+                    <td>@trip.Date.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @* Three possible states: attended, not happened yet, or missed *@
+                        @if (booking.Attended)
+                        {
+                            <span class="badge bg-success">Attended</span>
+                        }
+                        else if (trip.Date >= DateTime.Today)
+                        {
+                            <span class="badge bg-secondary">Upcoming</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Did not attend</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div>
+    <a asp-page="./Edit" asp-route-id="@Model.Participant.ParticipantId">Edit</a> |
+    <a asp-page="./Index">Back to List</a>
+</div>

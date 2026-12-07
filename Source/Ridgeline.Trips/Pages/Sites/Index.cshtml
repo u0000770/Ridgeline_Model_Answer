@@ -1,0 +1,75 @@
+@page
+@model Ridgeline.Trips.Pages.Sites.IndexModel
+
+@{
+    ViewData["Title"] = "Find a Site";
+}
+
+<h1>Find a Site</h1>
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-warning">@Model.ErrorMessage</div>
+}
+
+@* method="get" puts the search values in the URL query string *@
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+        <label asp-for="ActivityType" class="control-label"></label>
+        <select asp-for="ActivityType" asp-items="Model.ActivityTypeItems" class="form-control">
+            <option value="">-- Select --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="BeginDate" class="control-label"></label>
+        <input asp-for="BeginDate" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="EndDate" class="control-label"></label>
+        <input asp-for="EndDate" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <input type="submit" value="Search" class="btn btn-success" />
+    </div>
+</form>
+
+@* Results are only shown once a search has been made *@
+@if (!string.IsNullOrEmpty(Model.ActivityType))
+{
+    <p>@Model.AvailableSites.Count site date(s) available.</p>
+
+    @if (Model.AvailableSites.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Date)</th>
+                    <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Name)</th>
+                    <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Description)</th>
+                    <th>@Html.DisplayNameFor(model => model.AvailableSites[0].Capacity)</th>
+                    <th>@Html.DisplayNameFor(model => model.AvailableSites[0].DailyFee)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var site in Model.AvailableSites)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => site.Date)</td>
+                        <td>@Html.DisplayFor(modelItem => site.Name)</td>
+                        <td>@Html.DisplayFor(modelItem => site.Description)</td>
+                        <td>@Html.DisplayFor(modelItem => site.Capacity)</td>
+                        <td>@Html.DisplayFor(modelItem => site.DailyFee)</td>
+                        <td>
+                            @* Pass the activity, date and site to the Create Trip page in the query string *@
+                            <a class="btn btn-sm btn-success" asp-page="/Trips/Create"
+                               asp-route-activityType="@Model.ActivityType"
+                               asp-route-date="@site.Date.ToString("yyyy-MM-dd")"
+                               asp-route-siteCode="@site.Code">Create Trip</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

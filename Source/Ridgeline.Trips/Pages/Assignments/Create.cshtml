@@ -1,0 +1,36 @@
+@page
+@model Ridgeline.Trips.Pages.Assignments.CreateModel
+
+@{
+    ViewData["Title"] = "Assign Instructor";
+}
+
+<h1>Assign an Instructor</h1>
+<h4>@Model.Trip.Title - @Model.Trip.Date.ToString("dd/MM/yyyy")</h4>
+<p class="text-muted">Only instructors who are not working on another trip that day are listed.</p>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @* The trip is fixed - it is posted back in a hidden field *@
+            <input type="hidden" asp-for="Assignment.TripId" />
+            <div class="form-group mb-2">
+                <label asp-for="Assignment.InstructorId" class="control-label">Instructor</label>
+                <select asp-for="Assignment.InstructorId" class="form-control" asp-items="Model.InstructorItems"></select>
+                <span asp-validation-for="Assignment.InstructorId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Assign" class="btn btn-success" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="./Index" asp-route-tripId="@Model.Trip.TripId">Back to List</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

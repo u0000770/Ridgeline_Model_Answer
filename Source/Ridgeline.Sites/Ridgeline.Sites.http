@@ -1,0 +1,25 @@
+# Example requests for the Ridgeline.Sites web service.
+# Open this file in Visual Studio and click "Send request" above each request.
+# Change the dates to ones shown by the Availability request.
+
+@Sites_HostAddress = https://localhost:7288
+
+### Activity types
+GET {{Sites_HostAddress}}/api/ActivityTypes
+Accept: application/json
+
+### Sites suitable for kayaking that are free in the next two weeks (edit the dates)
+GET {{Sites_HostAddress}}/api/Availability?activityType=KAY&beginDate=2027-01-01&endDate=2027-01-14
+Accept: application/json
+
+### Reserve a site (issue a permit) - use a site code and date from the request above
+POST {{Sites_HostAddress}}/api/Permits
+Content-Type: application/json
+
+{ "tripDate": "2027-01-05", "siteCode": "LKMER" }
+
+### Look up a permit
+GET {{Sites_HostAddress}}/api/Permits/LKMER20270105
+
+### Cancel a permit (frees the site again)
+DELETE {{Sites_HostAddress}}/api/Permits/LKMER20270105

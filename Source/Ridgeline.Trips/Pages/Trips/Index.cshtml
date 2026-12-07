@@ -1,0 +1,69 @@
+@page
+@model Ridgeline.Trips.Pages.Trips.IndexModel
+
+@{
+    ViewData["Title"] = "Trips";
+}
+
+<h1>Trips</h1>
+
+@* Shown only if the Sites service could not be reached *@
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-warning">@Model.ErrorMessage</div>
+}
+
+<p>
+    <a class="btn btn-success" asp-page="Create">Create New Trip</a>
+    <a class="btn btn-outline-success" asp-page="/Sites/Index">Find a Site</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @* DisplayNameFor reads the [Display(Name = ...)] attributes on TripVM.
+               Model.Trips[0] is only used to name the property - it is never evaluated,
+               so this works even when the list is empty. *@
+            <th>@Html.DisplayNameFor(model => model.Trips[0].Title)</th>
+            <th>@Html.DisplayNameFor(model => model.Trips[0].Date)</th>
+            <th>@Html.DisplayNameFor(model => model.Trips[0].ActivityTitle)</th>
+            <th>@Html.DisplayNameFor(model => model.Trips[0].SiteName)</th>
+            <th>@Html.DisplayNameFor(model => model.Trips[0].ParticipantCount)</th>
+            <th>@Html.DisplayNameFor(model => model.Trips[0].InstructorCount)</th>
+            <th>Warnings</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Trips)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                <td>@Html.DisplayFor(modelItem => item.Date)</td>
+                <td>@Html.DisplayFor(modelItem => item.ActivityTitle)</td>
+                <td>@Html.DisplayFor(modelItem => item.SiteName)</td>
+                <td>@Html.DisplayFor(modelItem => item.ParticipantCount)</td>
+                <td>@Html.DisplayFor(modelItem => item.InstructorCount)</td>
+                <td>
+                    @* The warning rules are calculated by TripVM *@
+                    @if (item.NoLeadInstructorWarning)
+                    {
+                        <span class="badge bg-danger">No lead instructor</span>
+                    }
+                    @if (item.InstructorRatioWarning)
+                    {
+                        <span class="badge bg-warning text-dark">Too few instructors (1 per @TripVM.ParticipantsPerInstructor)</span>
+                    }
+                </td>
+                <td>
+                    <a asp-page="./Details" asp-route-id="@item.TripId">Details</a> |
+                    <a asp-page="./Edit" asp-route-id="@item.TripId">Edit</a> |
+                    <a asp-page="/TripBookings/Index" asp-route-tripId="@item.TripId">Participants</a> |
+                    <a asp-page="/Assignments/Index" asp-route-tripId="@item.TripId">Instructors</a> |
+                    <a asp-page="./ReserveSite" asp-route-id="@item.TripId">Site</a> |
+                    <a asp-page="./Cancel" asp-route-id="@item.TripId" class="text-danger">Cancel</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

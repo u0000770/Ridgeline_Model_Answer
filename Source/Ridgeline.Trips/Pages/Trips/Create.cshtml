@@ -1,0 +1,81 @@
+@page
+@model Ridgeline.Trips.Pages.Trips.CreateModel
+
+@{
+    ViewData["Title"] = "Create Trip";
+    // True when the user came from the Find a Site page with a site already picked
+    var sitePicked = !string.IsNullOrEmpty(Model.SiteCode);
+}
+
+<h1>Create Trip</h1>
+<hr />
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @* The picked site (if any) is posted back in a hidden field *@
+            <input type="hidden" asp-for="SiteCode" />
+
+            <div class="form-group mb-2">
+                <label asp-for="Trip.Title" class="control-label"></label>
+                <input asp-for="Trip.Title" class="form-control" />
+                <span asp-validation-for="Trip.Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Trip.Date" class="control-label"></label>
+                @if (!sitePicked)
+                {
+                    <input asp-for="Trip.Date" class="form-control" />
+                }
+                else
+                {
+                    @* The date is fixed when a site has been picked - the site is only free on that date *@
+                    <input asp-for="Trip.Date" class="form-control" readonly />
+                }
+                <span asp-validation-for="Trip.Date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-2">
+                <label asp-for="Trip.ActivityTypeId" class="control-label"></label>
+                @if (!sitePicked)
+                {
+                    <select asp-for="Trip.ActivityTypeId" asp-items="Model.ActivityTypeItems" class="form-control">
+                        <option value="">-- Select --</option>
+                    </select>
+                }
+                else
+                {
+                    @* The activity is fixed too - the site was chosen as suitable for it *@
+                    <input type="hidden" asp-for="Trip.ActivityTypeId" />
+                    <input value="@Model.Trip.ActivityTypeId" class="form-control" readonly />
+                }
+                <span asp-validation-for="Trip.ActivityTypeId" class="text-danger"></span>
+            </div>
+
+            @if (sitePicked)
+            {
+                <p>Site to reserve: <strong>@Model.SiteCode</strong></p>
+            }
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-success" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-page="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

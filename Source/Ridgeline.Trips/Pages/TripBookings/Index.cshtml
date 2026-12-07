@@ -1,0 +1,65 @@
+@page
+@model Ridgeline.Trips.Pages.TripBookings.IndexModel
+
+@{
+    ViewData["Title"] = "Trip Participants";
+    // Bookings can only be cancelled for trips that have not happened yet
+    var isUpcoming = Model.Trip.Date >= DateTime.Today;
+}
+
+<h1>Participants on @Model.Trip.Title</h1>
+<h4>@Model.Trip.Date.ToString("dd/MM/yyyy") - Total participants: @Model.TripBookings.Count</h4>
+
+<p>
+    <a class="btn btn-success" asp-page="Create" asp-route-tripId="@Model.Trip.TripId">Book a Participant</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.TripBookings[0].Participant!.FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.TripBookings[0].Participant!.LastName)</th>
+            <th>@Html.DisplayNameFor(model => model.TripBookings[0].Participant!.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.TripBookings[0].Attended)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.TripBookings)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Participant!.FirstName)</td>
+                <td>@Html.DisplayFor(modelItem => item.Participant!.LastName)</td>
+                <td>@Html.DisplayFor(modelItem => item.Participant!.Email)</td>
+                <td>
+                    @* Register attendance: posts to OnPostAttendanceAsync, which toggles the Attended flag *@
+                    <form method="post" asp-page-handler="Attendance">
+                        <input type="hidden" name="tripId" value="@item.TripId" />
+                        <input type="hidden" name="participantId" value="@item.ParticipantId" />
+                        @if (item.Attended)
+                        {
+                            <span class="badge bg-success">Attended</span>
+                            <input type="submit" value="Undo" class="btn btn-sm btn-link" />
+                        }
+                        else
+                        {
+                            <input type="submit" value="Register Attendance" class="btn btn-sm btn-outline-success" />
+                        }
+                    </form>
+                </td>
+                <td>
+                    <a asp-page="/Participants/Details" asp-route-id="@item.ParticipantId">Participant Details</a>
+                    @if (isUpcoming)
+                    {
+                        <span>|</span>
+                        <a asp-page="./Remove" asp-route-tripId="@item.TripId" asp-route-participantId="@item.ParticipantId" class="text-danger">Cancel Booking</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div>
+    <a asp-page="/Trips/Details" asp-route-id="@Model.Trip.TripId">Trip Details</a> |
+    <a asp-page="/Trips/Index">Back to Trips</a>
+</div>

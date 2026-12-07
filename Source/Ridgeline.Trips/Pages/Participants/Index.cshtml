@@ -1,0 +1,45 @@
+@page
+@model Ridgeline.Trips.Pages.Participants.IndexModel
+
+@{
+    ViewData["Title"] = "Participants";
+    // Only senior instructors and managers may anonymise participants
+    var canAnonymise = User.IsInRole(Roles.Manager) || User.IsInRole(Roles.SeniorInstructor);
+}
+
+<h1>Participants</h1>
+
+<p>
+    <a class="btn btn-success" asp-page="Create">Create New Participant</a>
+</p>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Participants[0].FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.Participants[0].LastName)</th>
+            <th>@Html.DisplayNameFor(model => model.Participants[0].Email)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Participants)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.FirstName)</td>
+                <td>@Html.DisplayFor(modelItem => item.LastName)</td>
+                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                <td>
+                    <a asp-page="./Edit" asp-route-id="@item.ParticipantId">Edit</a> |
+                    <a asp-page="./Details" asp-route-id="@item.ParticipantId">Details</a>
+                    @* Hiding the link is only for convenience - the Anonymise page itself
+                       is protected by [Authorize(Roles = ...)] *@
+                    @if (canAnonymise)
+                    {
+                        <span>|</span>
+                        <a asp-page="./Anonymise" asp-route-id="@item.ParticipantId" class="text-danger">Anonymise</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

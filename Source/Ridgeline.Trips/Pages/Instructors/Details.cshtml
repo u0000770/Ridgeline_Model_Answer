@@ -1,0 +1,58 @@
+@page
+@model Ridgeline.Trips.Pages.Instructors.DetailsModel
+
+@{
+    ViewData["Title"] = "Instructor Details";
+    // The instructor's trips in date order (an empty list if none were loaded)
+    var assignments = (Model.Instructor.Assignments ?? new List<Assignment>())
+                          .OrderBy(a => a.Trip!.Date)
+                          .ToList();
+}
+
+<h1>Instructor Details</h1>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Instructor.FirstName)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Instructor.FirstName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Instructor.LastName)</dt>
+        <dd class="col-sm-9">@Html.DisplayFor(model => model.Instructor.LastName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Instructor.IsLeadInstructor)</dt>
+        <dd class="col-sm-9">@(Model.Instructor.IsLeadInstructor ? "Yes" : "No")</dd>
+    </dl>
+</div>
+
+<h4>Trips (@assignments.Count)</h4>
+@if (!assignments.Any())
+{
+    <p>This instructor is not assigned to any trips.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>Trip</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var assignment in assignments)
+            {
+                // The trip was loaded with ThenInclude, so it is never null here
+                var trip = assignment.Trip!;
+                <tr>
+                    <td><a asp-page="/Trips/Details" asp-route-id="@assignment.TripId">@trip.Title</a></td>
+                    <td>@trip.Date.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div>
+    @if (User.IsInRole(Roles.Manager))
+    {
+        <a asp-page="./Edit" asp-route-id="@Model.Instructor.InstructorId">Edit</a>
+        <span>|</span>
+    }
+    <a asp-page="./Index">Back to List</a>
+</div>

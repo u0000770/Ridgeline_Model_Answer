@@ -1,0 +1,25 @@
+@page
+@model Ridgeline.Trips.Pages.Assignments.RemoveModel
+
+@{
+    ViewData["Title"] = "Remove Instructor";
+}
+
+<h1>Remove Instructor</h1>
+
+<h3>Are you sure you want to remove this instructor from the trip?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Trip</dt>
+        <dd class="col-sm-10">@Model.Assignment.Trip!.Title (@Model.Assignment.Trip.Date.ToString("dd/MM/yyyy"))</dd>
+        <dt class="col-sm-2">Instructor</dt>
+        <dd class="col-sm-10">@Model.Assignment.Instructor!.FirstName @Model.Assignment.Instructor.LastName</dd>
+    </dl>
+
+    @* Both parts of the composite key are passed in the URL *@
+    <form method="post" asp-route-tripId="@Model.Assignment.TripId" asp-route-instructorId="@Model.Assignment.InstructorId">
+        <input type="submit" value="Remove" class="btn btn-danger" /> |
+        <a asp-page="./Index" asp-route-tripId="@Model.Assignment.TripId">Back to List</a>
+    </form>
+</div>

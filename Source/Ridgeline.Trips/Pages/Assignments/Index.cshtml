@@ -1,0 +1,59 @@
+@page
+@model Ridgeline.Trips.Pages.Assignments.IndexModel
+
+@{
+    ViewData["Title"] = "Trip Instructors";
+    // Only senior instructors and managers can change who is assigned
+    var canAdjust = User.IsInRole(Roles.Manager) || User.IsInRole(Roles.SeniorInstructor);
+}
+
+<h1>Instructors for @Model.Trip.Title</h1>
+<h4>@Model.Trip.Date.ToString("dd/MM/yyyy") - Instructors: @Model.Summary.InstructorCount, Participants: @Model.Summary.ParticipantCount</h4>
+
+@* The warning rules come from TripVM, so they match the trip list and trip details *@
+@if (Model.Summary.NoLeadInstructorWarning)
+{
+    <div class="alert alert-danger">Warning: there is no lead instructor assigned to this trip.</div>
+}
+@if (Model.Summary.InstructorRatioWarning)
+{
+    <div class="alert alert-warning">Warning: there are fewer than one instructor per @TripVM.ParticipantsPerInstructor participants.</div>
+}
+
+@if (canAdjust)
+{
+    <p>
+        <a class="btn btn-success" asp-page="Create" asp-route-tripId="@Model.Trip.TripId">Assign Instructor</a>
+    </p>
+}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Assignments[0].Instructor!.FirstName)</th>
+            <th>@Html.DisplayNameFor(model => model.Assignments[0].Instructor!.LastName)</th>
+            <th>@Html.DisplayNameFor(model => model.Assignments[0].Instructor!.IsLeadInstructor)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Assignments)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Instructor!.FirstName)</td>
+                <td>@Html.DisplayFor(modelItem => item.Instructor!.LastName)</td>
+                <td>@(item.Instructor!.IsLeadInstructor ? "Yes" : "No")</td>
+                <td>
+                    @if (canAdjust)
+                    {
+                        <a asp-page="./Remove" asp-route-tripId="@item.TripId" asp-route-instructorId="@item.InstructorId" class="text-danger">Remove</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div>
+    <a asp-page="/Trips/Details" asp-route-id="@Model.Trip.TripId">Trip Details</a> |
+    <a asp-page="/Trips/Index">Back to Trips</a>
+</div>

@@ -1,0 +1,27 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Ridgeline Trips</h1>
+    <p class="lead">Manage trips, participants, instructors and sites for Ridgeline Adventures.</p>
+</div>
+
+@* Logged-in users get shortcut buttons; everyone else is asked to log in *@
+@if (User.Identity != null && User.Identity.IsAuthenticated)
+{
+    <div class="row text-center mt-4">
+        <div class="col-md-3"><a class="btn btn-success w-100 mb-2" asp-page="/Trips/Index">Trips</a></div>
+        <div class="col-md-3"><a class="btn btn-success w-100 mb-2" asp-page="/Sites/Index">Find a Site</a></div>
+        <div class="col-md-3"><a class="btn btn-success w-100 mb-2" asp-page="/Participants/Index">Participants</a></div>
+        <div class="col-md-3"><a class="btn btn-success w-100 mb-2" asp-page="/Instructors/Index">Instructors</a></div>
+    </div>
+}
+else
+{
+    <p class="text-center mt-4">
+        Please <a asp-area="Identity" asp-page="/Account/Login">log in</a> to use the system.
+    </p>
+}

@@ -1,0 +1,57 @@
+# Example requests for the Ridgeline.KitHire web service.
+# Open this file in Visual Studio and click "Send request" above each request,
+# or use the Swagger page at https://localhost:7212/swagger
+
+@KitHire_HostAddress = https://localhost:7212
+
+### Kit items
+GET {{KitHire_HostAddress}}/api/KitItems
+Accept: application/json
+
+###
+POST {{KitHire_HostAddress}}/api/KitItems
+Content-Type: application/json
+
+{ "description": "Dry Bag", "dailyHireCost": 1.50 }
+
+###
+PUT {{KitHire_HostAddress}}/api/KitItems/1
+Content-Type: application/json
+
+{ "kitItemId": 1, "description": "Helmet (Adjustable)", "dailyHireCost": 2.75 }
+
+###
+DELETE {{KitHire_HostAddress}}/api/KitItems/7
+
+### Kit packs
+GET {{KitHire_HostAddress}}/api/KitPacks
+
+###
+POST {{KitHire_HostAddress}}/api/KitPacks
+Content-Type: application/json
+
+{ "packName": "Gorge Pack" }
+
+###
+POST {{KitHire_HostAddress}}/api/KitPacks/AddKitItem
+Content-Type: application/json
+
+{ "kitPackId": 1, "kitItemId": 6 }
+
+###
+DELETE {{KitHire_HostAddress}}/api/KitPacks/RemoveKitItem?kitPackId=1&kitItemId=6
+
+### Kit bookings - POST returns the KitBookingId
+POST {{KitHire_HostAddress}}/api/KitBookings
+Content-Type: application/json
+
+{ "clientReferenceId": 3, "numberOfParticipants": 6, "kitPackId": 3 }
+
+###
+PUT {{KitHire_HostAddress}}/api/KitBookings/1
+Content-Type: application/json
+
+{ "kitBookingId": 1, "clientReferenceId": 1, "numberOfParticipants": 4, "kitPackId": 1 }
+
+###
+DELETE {{KitHire_HostAddress}}/api/KitBookings/2
